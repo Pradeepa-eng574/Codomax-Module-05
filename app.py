@@ -1,9 +1,30 @@
 from flask import Flask, request, jsonify
 import sqlite3
+import os
+from functools import wraps
 
 app = Flask(__name__)
 
 DATABASE = "students.db"
+
+# API key should be stored as an environment variable
+API_KEY = os.environ.get("API_KEY")
+
+
+def require_api_key(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if not API_KEY:
+            return jsonify({"error": "API key is not configured"}), 500
+
+        key = request.headers.get("X-API-Key")
+
+        if key != API_KEY:
+            return jsonify({"error": "Unauthorized access"}), 401
+
+        return func(*args, **kwargs)
+
+    return wrapper
 
 
 def get_db_connection():
@@ -12,7 +33,6 @@ def get_db_connection():
     return conn
 
 
-# Create database table
 def create_table():
     conn = get_db_connection()
 
@@ -28,25 +48,33 @@ def create_table():
     conn.close()
 
 
-# Home route
 @app.route("/")
 def home():
     return "Welcome to Student Management API!"
 
 
-# Add student
 @app.route("/students", methods=["POST"])
+@require_api_key
 def add_student():
-    data = request.get_json()
+    data = request.get_json(silent=True)
 
-    if not data or not data.get("name") or not data.get("email"):
-        return jsonify({"error": "Name and email are required"}), 400
+    if not data:
+        return jsonify({"error": "JSON data is required"}), 400
+
+    name = data.get("name")
+    email = data.get("email")
+
+    if not isinstance(name, str) or not name.strip():
+        return jsonify({"error": "Valid name is required"}), 400
+
+    if not isinstance(email, str) or "@" not in email:
+        return jsonify({"error": "Valid email is required"}), 400
 
     conn = get_db_connection()
 
     conn.execute(
         "INSERT INTO students (name, email) VALUES (?, ?)",
-        (data["name"], data["email"])
+        (name.strip(), email.strip())
     )
 
     conn.commit()
@@ -55,8 +83,8 @@ def add_student():
     return jsonify({"message": "Student added successfully!"}), 201
 
 
-# View all students
 @app.route("/students", methods=["GET"])
+@require_api_key
 def get_students():
     conn = get_db_connection()
     students = conn.execute("SELECT * FROM students").fetchall()
@@ -65,19 +93,28 @@ def get_students():
     return jsonify([dict(student) for student in students])
 
 
-# Update student
 @app.route("/students/<int:student_id>", methods=["PUT"])
+@require_api_key
 def update_student(student_id):
-    data = request.get_json()
+    data = request.get_json(silent=True)
 
-    if not data or not data.get("name") or not data.get("email"):
-        return jsonify({"error": "Name and email are required"}), 400
+    if not data:
+        return jsonify({"error": "JSON data is required"}), 400
+
+    name = data.get("name")
+    email = data.get("email")
+
+    if not isinstance(name, str) or not name.strip():
+        return jsonify({"error": "Valid name is required"}), 400
+
+    if not isinstance(email, str) or "@" not in email:
+        return jsonify({"error": "Valid email is required"}), 400
 
     conn = get_db_connection()
 
     cursor = conn.execute(
         "UPDATE students SET name = ?, email = ? WHERE id = ?",
-        (data["name"], data["email"], student_id)
+        (name.strip(), email.strip(), student_id)
     )
 
     conn.commit()
@@ -89,8 +126,8 @@ def update_student(student_id):
     return jsonify({"message": "Student updated successfully!"})
 
 
-# Delete student
 @app.route("/students/<int:student_id>", methods=["DELETE"])
+@require_api_key
 def delete_student(student_id):
     conn = get_db_connection()
 
