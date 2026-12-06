@@ -1,10 +1,6 @@
-# Codomax Module 05 – Python Application Development
+# Student Management REST API
 
-## Project Title
-Student Management REST API
-
-## Project Description
-This project is a Python-based Student Management REST API developed using Flask and SQLite. It allows users to manage student records through CRUD operations.
+A Python Web Application developed using Flask and SQLite as part of Codomax Digital Solutions – Module 05.
 
 ## Technologies Used
 - Python
@@ -14,10 +10,10 @@ This project is a Python-based Student Management REST API developed using Flask
 - JSON
 
 ## Features
-- Add new student records
-- View all student records
-- Update student information
-- Delete student records
+- Add student details
+- View all students
+- Update student details
+- Delete student details
 - API Key Authentication
 - Input Validation
 - SQLite Database Integration
@@ -26,15 +22,11 @@ This project is a Python-based Student Management REST API developed using Flask
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | / | Home page |
-| POST | /students | Add a student |
-| GET | /students | View all students |
-| PUT | /students/<id> | Update a student |
-| DELETE | /students/<id> | Delete a student |
-
-## Project Files
-- app.py – Main Flask application
-- requirements.txt – Required Python package
+| GET | `/` | Home |
+| POST | `/students` | Add student |
+| GET | `/students` | View students |
+| PUT | `/students/<id>` | Update student |
+| DELETE | `/students/<id>` | Delete student |
 
 ## Installation
 
@@ -44,11 +36,28 @@ Install the required package:
 pip install -r requirements.txt
 ```
 
-## Running the Application
+## Run the Application
 
 ```bash
 python app.py
 ```
 
+## Authentication
+
+Protected endpoints require an API key in the request header:
+
+`X-API-Key: your-api-key`
+
+For local demonstration, the application uses a demo key. Set the `API_KEY` environment variable to configure your own key.
+
 ## Learning Outcomes
-- Flask web development
+- Understanding Flask web development
+- Working with SQLite databases
+- Performing CRUD operations
+- Developing REST APIs
+- Implementing authentication
+- Validating user input
+
+## Project
+Codomax Digital Solutions – Python Internship  
+Module 05: Python Application Development
